@@ -48,6 +48,12 @@
         --shadow: 0 2px 12px rgba(0, 0, 0, .05);
         --shadow-seg: 0 3px 8px rgba(0, 0, 0, .12), 0 0 1px rgba(0, 0, 0, .08);
         --radius: 20px;
+        /* Font stacks — device system fonts only, nothing is downloaded */
+        --font-standard: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro JP", "Helvetica Neue", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+        --font-maru: "Hiragino Maru Gothic ProN", "Hiragino Maru Gothic Pro", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+        --font-mincho: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho", "MS PMincho", serif;
+        --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Hiragino Kaku Gothic ProN", monospace;
+        --font-family: var(--font-standard);
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -79,7 +85,7 @@
         margin: 0;
         background: var(--bg);
         color: var(--ink);
-        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro JP", "Helvetica Neue", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+        font-family: var(--font-family);
         line-height: 1.55;
         -webkit-font-smoothing: antialiased;
         text-rendering: optimizeLegibility;
@@ -528,6 +534,22 @@
         --shadow: 0 2px 12px rgba(0, 0, 0, .35);
         --shadow-seg: 0 3px 8px rgba(0, 0, 0, .4), 0 0 1px rgba(0, 0, 0, .4);
       }
+
+      /* Font family (chosen in settings; switches the whole app) */
+      html[data-font="maru"] { --font-family: var(--font-maru); }
+      html[data-font="mincho"] { --font-family: var(--font-mincho); }
+      html[data-font="mono"] { --font-family: var(--font-mono); }
+      .font-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+      .font-opt {
+        border: 2px solid var(--line); background: var(--surface-3); color: var(--ink);
+        border-radius: 14px; padding: 10px 12px; cursor: pointer; font-size: .98rem; font-weight: 600;
+        text-align: left; transition: border-color .15s ease;
+      }
+      .font-opt.active { border-color: var(--accent-btn); }
+      .font-opt[data-font-value="standard"] { font-family: var(--font-standard); }
+      .font-opt[data-font-value="maru"] { font-family: var(--font-maru); }
+      .font-opt[data-font-value="mincho"] { font-family: var(--font-mincho); }
+      .font-opt[data-font-value="mono"] { font-family: var(--font-mono); }
     </style>
   </head>
   <body>
@@ -682,10 +704,19 @@
         </div>
 
         <div class="set-group">
-          <h3>文字の大きさ</h3>
+          <h3>文字</h3>
           <div class="set-row">
             <label for="fontRange">文字サイズ<span id="fontValue">100%</span></label>
             <input type="range" id="fontRange" min="85" max="125" step="5" value="100" aria-describedby="fontValue" />
+          </div>
+          <div class="set-row">
+            <label id="fontFamilyLabel">フォントの種類</label>
+            <div class="font-grid" id="fontGrid" role="radiogroup" aria-labelledby="fontFamilyLabel">
+              <button type="button" class="font-opt active" data-font-value="standard" role="radio" aria-checked="true">標準ゴシック</button>
+              <button type="button" class="font-opt" data-font-value="maru" role="radio" aria-checked="false">丸ゴシック</button>
+              <button type="button" class="font-opt" data-font-value="mincho" role="radio" aria-checked="false">明朝体</button>
+              <button type="button" class="font-opt" data-font-value="mono" role="radio" aria-checked="false">等幅</button>
+            </div>
           </div>
         </div>
 
@@ -808,12 +839,13 @@
         var HIDDEN_KEY = "seikatsu-shushi-hidden-names-v1";
 
         function loadSettings() {
-          var s = { soundOn: true, volume: 0.8, fontScale: 100, theme: "standard" };
+          var s = { soundOn: true, volume: 0.8, fontScale: 100, fontFamily: "standard", theme: "standard" };
           var p = loadJSON(SETTINGS_KEY);
           if (p) {
             if (typeof p.soundOn === "boolean") s.soundOn = p.soundOn;
             if (isFinite(Number(p.volume))) s.volume = Math.min(1, Math.max(0, Number(p.volume)));
             if (isFinite(Number(p.fontScale))) s.fontScale = Math.min(125, Math.max(85, Number(p.fontScale)));
+            if (["standard", "maru", "mincho", "mono"].indexOf(p.fontFamily) !== -1) s.fontFamily = p.fontFamily;
             if (typeof p.theme === "string" && p.theme) s.theme = p.theme;
           }
           return s;
@@ -857,7 +889,7 @@
           ["settingsOverlay", "settingsOverlay"], ["settingsClose", "settingsClose"],
           ["setSoundToggle", "setSoundToggle"], ["setSoundToggleText", "setSoundToggleText"],
           ["volumeRange", "volumeRange"], ["volumeValue", "volumeValue"], ["fontRange", "fontRange"],
-          ["fontValue", "fontValue"], ["themeGrid", "themeGrid"], ["nameManage", "nameManage"]
+          ["fontValue", "fontValue"], ["fontGrid", "fontGrid"], ["themeGrid", "themeGrid"], ["nameManage", "nameManage"]
         ].forEach(function (pair) { els[pair[0]] = document.getElementById(pair[1]); });
 
         function makeId() {
@@ -1628,6 +1660,16 @@
             b.classList.toggle("active", active);
             b.setAttribute("aria-checked", active ? "true" : "false");
           });
+          if (settings.fontFamily && settings.fontFamily !== "standard") {
+            document.documentElement.setAttribute("data-font", settings.fontFamily);
+          } else {
+            document.documentElement.removeAttribute("data-font");
+          }
+          document.querySelectorAll(".font-opt").forEach(function (b) {
+            var active = b.getAttribute("data-font-value") === settings.fontFamily;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-checked", active ? "true" : "false");
+          });
           els.volumeRange.value = Math.round(settings.volume * 100);
           els.volumeValue.textContent = Math.round(settings.volume * 100) + "%";
           els.fontRange.value = settings.fontScale;
@@ -1716,6 +1758,13 @@
           els.fontValue.textContent = settings.fontScale + "%";
           document.documentElement.style.fontSize = (16 * settings.fontScale / 100) + "px";
           saveSettings();
+        });
+        els.fontGrid.addEventListener("click", function (ev) {
+          var btn = ev.target && ev.target.closest ? ev.target.closest(".font-opt") : null;
+          if (!btn) return;
+          settings.fontFamily = btn.getAttribute("data-font-value") || "standard";
+          saveSettings();
+          applyVisualSettings();
         });
         els.themeGrid.addEventListener("click", function (ev) {
           var btn = ev.target && ev.target.closest ? ev.target.closest(".theme-opt") : null;
