@@ -415,7 +415,7 @@
             </div>
             <div class="field">
               <label for="fName" id="nameLabel">収入元・内容</label>
-              <input type="text" id="fName" list="nameList" placeholder="例：タイミー" autocomplete="off" />
+              <input type="text" id="fName" list="nameList" placeholder="例：アルバイト先" autocomplete="off" />
               <datalist id="nameList"></datalist>
             </div>
             <div class="field">
@@ -426,10 +426,8 @@
               </div>
             </div>
           </div>
-          <div class="quick-chips" id="quickChips" aria-label="よく使う収入元">
+          <div class="quick-chips" id="quickChips" aria-label="よく使う収入元" style="display:none">
             <span>よく使う収入元：</span>
-            <button type="button" class="chip" data-name="タイミー">タイミー</button>
-            <button type="button" class="chip" data-name="シェアフル">シェアフル</button>
           </div>
           <div class="form-actions">
             <button type="submit" class="btn-add" id="btnAdd">＋ 収入を登録する</button>
@@ -790,6 +788,7 @@
         }
 
         function render() {
+          updateQuickChips();
           var inRange = rangeRecords();
           var incomeList = inRange.filter(function (r) { return r.type === "income"; });
           var expenseList = inRange.filter(function (r) { return r.type === "expense"; });
@@ -957,8 +956,8 @@
           els.btnAdd.classList.toggle("expense-mode", type === "expense");
           els.btnAdd.textContent = type === "income" ? "＋ 収入を登録する" : "＋ 支出を登録する";
           els.nameLabel.textContent = type === "income" ? "収入元・内容" : "支出先・内容";
-          els.fName.placeholder = type === "income" ? "例：タイミー" : "例：スーパー、家賃の引き落とし";
-          els.quickChips.style.display = type === "income" ? "" : "none";
+          els.fName.placeholder = type === "income" ? "例：アルバイト先" : "例：スーパー、家賃の引き落とし";
+          updateQuickChips();
 
           var current = els.fCategory.value;
           els.fCategory.innerHTML = "";
@@ -972,7 +971,7 @@
             els.fCategory.value = current;
           }
 
-          // 内容の候補（過去に入力した内容）
+          // 内容の候補（過去に登録した内容だけを候補にする）
           els.nameList.innerHTML = "";
           var seen = {};
           records.forEach(function (r) {
@@ -983,15 +982,38 @@
               els.nameList.appendChild(o);
             }
           });
-          if (type === "income") {
-            ["タイミー", "シェアフル"].forEach(function (n) {
-              if (!seen[n]) {
-                var o = document.createElement("option");
-                o.value = n;
-                els.nameList.appendChild(o);
-              }
-            });
-          }
+        }
+
+        // 「よく使う収入元」チップ：登録済みの収入の「内容」から自動生成する。
+        // 初期状態（収入の記録がまだない）は何も表示しない。
+        // よく使う順（登録回数が多い順、同数なら最近使った順）に最大8件まで表示。
+        function updateQuickChips() {
+          var stats = {};
+          records.forEach(function (r, i) {
+            if (r.type !== "income" || !r.name) return;
+            if (!stats[r.name]) stats[r.name] = { name: r.name, count: 0, last: -1 };
+            stats[r.name].count += 1;
+            if (i > stats[r.name].last) stats[r.name].last = i;
+          });
+          var names = Object.keys(stats).map(function (k) { return stats[k]; })
+            .sort(function (a, b) { return (b.count - a.count) || (b.last - a.last); })
+            .slice(0, 8);
+
+          els.quickChips.innerHTML = "";
+          var label = document.createElement("span");
+          label.textContent = "よく使う収入元：";
+          els.quickChips.appendChild(label);
+          names.forEach(function (info) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "chip";
+            b.setAttribute("data-name", info.name);
+            b.textContent = info.name;
+            els.quickChips.appendChild(b);
+          });
+
+          // 収入モードで、登録済みの収入元があるときだけ表示する
+          els.quickChips.style.display = (formType === "income" && names.length > 0) ? "" : "none";
         }
         els.typeIncome.addEventListener("click", function () { setFormType("income"); });
         els.typeExpense.addEventListener("click", function () { setFormType("expense"); });
@@ -1028,12 +1050,22 @@
           els.fAmount.focus();
         });
 
-        document.querySelectorAll(".chip").forEach(function (chip) {
-          chip.addEventListener("click", function () {
-            els.fName.value = chip.getAttribute("data-name");
-            els.fCategory.value = "シフト収入";
-            els.fAmount.focus();
-          });
+        // チップは動的に生成されるため、コンテナへのイベント委譲で受ける
+        els.quickChips.addEventListener("click", function (ev) {
+          var chip = ev.target && ev.target.closest ? ev.target.closest(".chip") : null;
+          if (!chip) return;
+          var name = chip.getAttribute("data-name");
+          els.fName.value = name;
+          // その収入元で最後に使った分類があれば、分類も合わせて選ぶ
+          for (var i = records.length - 1; i >= 0; i--) {
+            if (records[i].type === "income" && records[i].name === name) {
+              var cat = records[i].category;
+              var exists = Array.prototype.some.call(els.fCategory.options, function (o) { return o.value === cat; });
+              if (exists) els.fCategory.value = cat;
+              break;
+            }
+          }
+          els.fAmount.focus();
         });
 
         document.querySelectorAll(".f-chip").forEach(function (chip) {
