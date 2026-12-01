@@ -789,16 +789,14 @@
           return FALLBACK_COLORS[h % FALLBACK_COLORS.length];
         }
 
-        // 初期データ（保存済みデータがない初回のみ投入）
-        var SEED = [
-          { date: "2026-11-28", type: "income", category: "シフト収入", name: "タイミー", amount: 8330 },
-          { date: "2026-11-29", type: "income", category: "シフト収入", name: "タイミー", amount: 5620 },
-          { date: "2026-11-29", type: "income", category: "シフト収入", name: "シェアフル", amount: 9220 }
-        ];
-
         var records = load();
         var showAll = false;
-        var selectedMonth = "2026-11"; // "YYYY-MM" 文字列
+        var selectedMonth = (function () {
+          var now = new Date();
+          var m = String(now.getMonth() + 1);
+          if (m.length === 1) m = "0" + m;
+          return now.getFullYear() + "-" + m;
+        })(); // "YYYY-MM" 文字列（今月）
         var typeFilter = "all";
         var formType = "income";
         var lastDeleted = null;
@@ -894,9 +892,8 @@
               }).filter(Boolean);
             }
           }
-          return SEED.map(function (s) {
-            return { id: makeId(), date: s.date, type: s.type, category: s.category, name: s.name, amount: s.amount };
-          });
+          // 保存済みデータがない初回は、サンプルを入れず空（記録ゼロ）で始める
+          return [];
         }
 
         function save() { saveJSON(STORAGE_KEY, records); }
@@ -1718,13 +1715,15 @@
           applyVisualSettings();
         });
 
-        // 初期表示：フォームの日付は今日（2026-12-01）を初期値にする
-        els.fDate.value = "2026-12-01";
+        // 初期表示：フォームには何も入力されていない状態にする
+        els.fDate.value = "";
+        els.fName.value = "";
+        els.fAmount.value = "";
         els.monthSelect.value = selectedMonth;
         setFormType("income");
         applyVisualSettings(); // 保存済みの設定（テーマ・文字サイズ・音量）を反映
         syncSoundToggles();
-        save(); // 初回は初期データ（旧データの引き継ぎ含む）を保存して、閉じても残るようにする
+        save(); // 旧データから引き継いだ場合のみ、その内容を保存して閉じても残るようにする
         render();
       })();
     </script>
