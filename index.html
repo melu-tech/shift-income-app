@@ -24,7 +24,7 @@
     <meta name="twitter:description" content="毎日ラクラク快適！収支管理アプリ" />
     <meta name="twitter:image" content="https://melu-tech.github.io/shift-income-app/og-image.png" />
 
-    <title>生活収支管理</title>
+    <title>家計管理アプリ</title>
     <style>
       :root {
         --bg: #f5f5f7;
@@ -640,6 +640,14 @@
         .bottom-nav button:active { background: var(--accent-soft); }
         .toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
       }
+
+      /* 起動時の入場演出：見出しやカードの文字がふわっと順番に出てくる */
+      .reveal { animation: riseIn .5s cubic-bezier(.2, .8, .3, 1) both; animation-delay: var(--d, 0s); }
+      @keyframes riseIn {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @media (prefers-reduced-motion: reduce) { .reveal { animation: none; } }
     </style>
   </head>
   <body>
@@ -650,13 +658,13 @@
           設定
         </button>
       </div>
-      <div class="lead">
-        <h1>生活収支管理</h1>
+      <div class="lead reveal">
+        <h1>家計管理アプリ</h1>
         <p>日々の収入と支出を分類ごとに記録して、月の収支とお金の使い道を円グラフですぐ確認できます。記録はこのブラウザに保存されます。</p>
       </div>
 
       <!-- Summary -->
-      <div class="summary" aria-live="polite">
+      <div class="summary reveal" style="--d:.07s" aria-live="polite">
         <div class="sum-card">
           <p class="sum-label" id="sumIncomeLabel">収入</p>
           <p class="sum-value income"><span id="sumIncome">0</span><span class="yen"> 円</span></p>
@@ -673,8 +681,8 @@
           <p class="sum-sub" id="sumRangeLabel">選択中の月</p>
         </div>
       </div>
-      <p class="all-line" id="allLine"></p>
-      <div class="streak-row" id="streakRow" hidden>
+      <p class="all-line reveal" style="--d:.13s" id="allLine"></p>
+      <div class="streak-row reveal" style="--d:.16s" id="streakRow" hidden>
         <span class="streak-chip" id="streakChip"></span>
       </div>
       <section class="prev-summary" id="prevSummary" hidden aria-labelledby="prevSummaryTitle">
@@ -688,7 +696,7 @@
       </section>
 
       <!-- Add form -->
-      <section class="card" id="formCard" aria-labelledby="formTitle">
+      <section class="card reveal" style="--d:.2s" id="formCard" aria-labelledby="formTitle">
         <h2 id="formTitle"><span class="dot"></span>収支を登録する</h2>
         <div class="sound-row">
           <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="true"><span class="s-dot"></span><span id="soundToggleText">効果音 オン</span></button>
@@ -742,7 +750,7 @@
       </section>
 
       <!-- Month selector (charts and list share this range) -->
-      <section class="card" aria-labelledby="rangeTitle">
+      <section class="card reveal" style="--d:.27s" aria-labelledby="rangeTitle">
         <h2 id="rangeTitle"><span class="dot"></span>表示する期間</h2>
         <div class="month-bar" style="margin-bottom:0">
           <label for="monthSelect">月</label>
@@ -757,7 +765,7 @@
       </section>
 
       <!-- Charts -->
-      <div class="charts" id="chartsSection">
+      <div class="charts reveal" style="--d:.34s" id="chartsSection">
         <section class="chart-card" aria-labelledby="chartExpenseTitle">
           <h2 id="chartExpenseTitle"><span class="dot exp"></span>支出の内訳</h2>
           <p class="chart-range" id="chartExpenseRange"></p>
@@ -775,7 +783,7 @@
       </div>
 
       <!-- Records -->
-      <section class="card" id="listSection" aria-labelledby="listTitle">
+      <section class="card reveal" style="--d:.41s" id="listSection" aria-labelledby="listTitle">
         <h2 id="listTitle"><span class="dot"></span>記録の一覧</h2>
         <p class="cat-filter-note" id="catFilterNote"><span id="catFilterText"></span><button type="button" id="catFilterClear">絞り込みを解除</button></p>
         <div class="type-filter" role="group" aria-label="表示する種類">
@@ -791,7 +799,7 @@
         </div>
       </section>
 
-      <p class="foot-note">収入は受け取った金額（手取り）で登録するのがおすすめです。記録はこの端末のブラウザ内にのみ保存されます。</p>
+      <p class="foot-note reveal" style="--d:.45s">収入は受け取った金額（手取り）で登録するのがおすすめです。記録はこの端末のブラウザ内にのみ保存されます。</p>
       <p class="sound-credit">効果音：<a href="https://soundeffect-lab.info/sound/various/" target="_blank" rel="noopener">効果音ラボ</a>（支出のとき「レジスターで精算」、収入のとき「お金がジャラジャラ」）</p>
     </div>
 
