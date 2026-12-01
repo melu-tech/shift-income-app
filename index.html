@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>シフト収入管理</title>
+    <style>
+      :root {
+        --bg: #f4f6f5;
+        --surface: #ffffff;
+        --surface-2: #eef3f1;
+        --ink: #1c2422;
+        --ink-2: #4b5a56;
+        --ink-3: #7a8a86;
+        --line: #dce4e1;
+        --accent: #0f766e;
+        --accent-strong: #0b5e57;
+        --accent-soft: #e0f2ef;
+        --danger: #b42318;
+        --danger-soft: #fdecea;
+        --warn-bg: #fff7e6;
+        --warn-ink: #7a4d00;
+        --shadow: 0 1px 3px rgba(20, 40, 36, .08), 0 8px 24px rgba(20, 40, 36, .06);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121716;
+          --surface: #1b2321;
+          --surface-2: #232d2a;
+          --ink: #eef3f1;
+          --ink-2: #b9c8c3;
+          --ink-3: #8b9c97;
+          --line: #2f3c38;
+          --accent: #2dd4bf;
+          --accent-strong: #5eead4;
+          --accent-soft: #14332e;
+          --danger: #ff8a80;
+          --danger-soft: #3d1f1c;
+          --warn-bg: #33270e;
+          --warn-ink: #ffd479;
+          --shadow: 0 1px 3px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, sans-serif;
+        line-height: 1.6;
+      }
+      button, input, select { font: inherit; }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+
+      .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 56px; }
+
+      .lead { margin: 4px 0 18px; }
+      .lead h1 { font-size: 1.55rem; line-height: 1.3; margin: 0 0 6px; letter-spacing: .01em; }
+      .lead p { margin: 0; color: var(--ink-2); font-size: .95rem; }
+
+      /* Summary */
+      .summary {
+        display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; margin-bottom: 16px;
+      }
+      @media (max-width: 520px) { .summary { grid-template-columns: 1fr 1fr; } }
+      .sum-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 16px 18px; box-shadow: var(--shadow);
+      }
+      .sum-card.main { background: var(--accent); border-color: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) {
+        .sum-card.main { color: #06231f; }
+      }
+      .sum-label { font-size: .82rem; font-weight: 700; opacity: .85; margin: 0 0 2px; }
+      .sum-value { font-size: 1.9rem; font-weight: 800; line-height: 1.15; margin: 0; font-variant-numeric: tabular-nums; }
+      .sum-value .yen { font-size: 1rem; font-weight: 700; }
+      .sum-sub { font-size: .85rem; margin: 4px 0 0; opacity: .9; }
+      .sum-card.plain .sum-value { color: var(--ink); font-size: 1.45rem; padding-top: 4px; }
+      .sum-card.plain .sum-label { color: var(--ink-3); }
+
+      /* Cards */
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px;
+      }
+      .card h2 { font-size: 1.05rem; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+      .card h2 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: none; }
+
+      /* Form */
+      .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+      @media (max-width: 620px) { .form-grid { grid-template-columns: 1fr; } }
+      .field label { display: block; font-size: .85rem; font-weight: 700; color: var(--ink-2); margin-bottom: 5px; }
+      .field input {
+        width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px;
+        background: var(--surface); color: var(--ink); font-size: 1rem;
+      }
+      .field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+      .amount-wrap { position: relative; }
+      .amount-wrap input { padding-right: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+      .amount-wrap .unit { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-3); font-size: .9rem; pointer-events: none; }
+      .form-actions { margin-top: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .btn-add {
+        background: var(--accent); color: #fff; border: none; border-radius: 10px;
+        padding: 10px 26px; font-weight: 800; font-size: 1rem; cursor: pointer; min-height: 2.9rem;
+      }
+      @media (prefers-color-scheme: dark) { .btn-add { color: #06231f; } }
+      .btn-add:hover { background: var(--accent-strong); }
+      .btn-add:active { transform: translateY(1px); }
+      .form-error { display: none; color: var(--danger); font-size: .88rem; font-weight: 600; margin: 0; }
+      .form-error.show { display: block; }
+      .quick-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+      .quick-chips span { font-size: .8rem; color: var(--ink-3); align-self: center; }
+      .chip {
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2);
+        border-radius: 999px; padding: 4px 14px; font-size: .85rem; cursor: pointer; min-height: 2.25rem;
+      }
+      .chip:hover { border-color: var(--accent); color: var(--accent-strong); }
+
+      /* Month bar */
+      .month-bar {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+      }
+      .month-bar label { font-weight: 700; font-size: .95rem; }
+      .month-nav { display: flex; align-items: center; gap: 6px; }
+      .nav-btn {
+        width: 2.75rem; height: 2.75rem; border-radius: 10px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink); font-size: 1.1rem; cursor: pointer; line-height: 1;
+      }
+      .nav-btn:hover { border-color: var(--accent); color: var(--accent-strong); }
+      .month-bar input[type="month"] {
+        padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px;
+        background: var(--surface); color: var(--ink); font-size: 1rem; font-weight: 700;
+      }
+      .btn-all {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+        border-radius: 10px; padding: 8px 16px; cursor: pointer; font-weight: 700; font-size: .9rem;
+      }
+      .btn-all.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); }
+      .month-meta { margin-left: auto; font-size: .9rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .month-meta strong { color: var(--ink); font-size: 1.05rem; }
+
+      /* List */
+      .record-list { list-style: none; margin: 0; padding: 0; }
+      .record {
+        display: flex; align-items: center; gap: 14px; padding: 13px 4px;
+        border-bottom: 1px solid var(--line);
+      }
+      .record:last-child { border-bottom: none; }
+      .record-date { flex: none; width: 86px; }
+      .record-date .d-main { font-weight: 800; font-size: .98rem; font-variant-numeric: tabular-nums; }
+      .record-date .d-sub { font-size: .78rem; color: var(--ink-3); }
+      .record-main { flex: 1; min-width: 0; }
+      .record-place { font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
+      .record-tag {
+        display: inline-block; font-size: .72rem; font-weight: 700; color: var(--accent-strong);
+        background: var(--accent-soft); border-radius: 6px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px;
+      }
+      .record-amount { flex: none; font-weight: 800; font-size: 1.12rem; font-variant-numeric: tabular-nums; }
+      .record-amount .yen { font-size: .82rem; font-weight: 700; color: var(--ink-2); margin-left: 2px; }
+      .btn-del {
+        flex: none; border: 1px solid var(--line); background: transparent; color: var(--ink-3);
+        border-radius: 9px; padding: 6px 12px; font-size: .82rem; cursor: pointer; min-height: 2.4rem;
+      }
+      .btn-del:hover { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+      .empty {
+        text-align: center; color: var(--ink-3); padding: 30px 10px; font-size: .95rem;
+      }
+      .empty strong { display: block; color: var(--ink-2); font-size: 1rem; margin-bottom: 4px; }
+
+      /* Workplace breakdown */
+      .breakdown { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; }
+      .breakdown h3 { font-size: .88rem; color: var(--ink-2); margin: 0 0 8px; }
+      .bd-row { display: flex; justify-content: space-between; font-size: .92rem; padding: 3px 0; font-variant-numeric: tabular-nums; }
+      .bd-row .bd-count { color: var(--ink-3); font-size: .82rem; margin-left: 8px; }
+
+      .foot-note { color: var(--ink-3); font-size: .8rem; text-align: center; margin: 6px 0 0; }
+
+      /* Toast */
+      .toast {
+        position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 90px);
+        background: var(--ink); color: var(--bg); border-radius: 12px; padding: 12px 16px;
+        display: flex; align-items: center; gap: 14px; font-size: .92rem; font-weight: 600;
+        box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: transform .25s ease; z-index: 50;
+        max-width: calc(100vw - 32px);
+      }
+      .toast.show { transform: translate(-50%, 0); }
+      .toast button {
+        background: transparent; border: none; color: var(--accent); font-weight: 800;
+        cursor: pointer; padding: 6px 8px; min-height: 2.25rem;
+      }
+      @media (prefers-color-scheme: dark) { .toast button { color: var(--accent); } }
+      @media (prefers-reduced-motion: reduce) { .toast { transition: none; } .btn-add:active { transform: none; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="lead">
+        <h1>シフト収入管理</h1>
+        <p>スポット勤務の収入を記録して、月ごとの合計をすぐ確認できます。記録はこのブラウザに保存されます。</p>
+      </div>
+
+      <!-- Summary -->
+      <div class="summary" aria-live="polite">
+        <div class="sum-card main">
+          <p class="sum-label" id="sumMonthLabel">選択中の月の合計</p>
+          <p class="sum-value"><span id="sumMonthTotal">0</span><span class="yen"> 円</span></p>
+          <p class="sum-sub" id="sumMonthCount">0件の勤務</p>
+        </div>
+        <div class="sum-card plain">
+          <p class="sum-label">全期間の合計</p>
+          <p class="sum-value"><span id="sumAllTotal">0</span><span class="yen"> 円</span></p>
+          <p class="sum-sub" id="sumAllCount" style="color:var(--ink-3)">全0件</p>
+        </div>
+      </div>
+
+      <!-- Add form -->
+      <section class="card" aria-labelledby="formTitle">
+        <h2 id="formTitle"><span class="dot"></span>収入を登録する</h2>
+        <form id="addForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="fDate">日付</label>
+              <input type="date" id="fDate" required />
+            </div>
+            <div class="field">
+              <label for="fPlace">勤務先</label>
+              <input type="text" id="fPlace" list="placeList" placeholder="例：タイミー" autocomplete="off" required />
+              <datalist id="placeList">
+                <option value="タイミー"></option>
+                <option value="シェアフル"></option>
+              </datalist>
+            </div>
+            <div class="field">
+              <label for="fAmount">金額</label>
+              <div class="amount-wrap">
+                <input type="number" id="fAmount" inputmode="numeric" min="1" step="1" placeholder="0" required />
+                <span class="unit">円</span>
+              </div>
+            </div>
+          </div>
+          <div class="quick-chips" aria-label="勤務先の候補">
+            <span>よく使う勤務先：</span>
+            <button type="button" class="chip" data-place="タイミー">タイミー</button>
+            <button type="button" class="chip" data-place="シェアフル">シェアフル</button>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-add">＋ 登録する</button>
+            <p class="form-error" id="formError" role="alert"></p>
+          </div>
+        </form>
+      </section>
+
+      <!-- Records -->
+      <section class="card" aria-labelledby="listTitle">
+        <h2 id="listTitle"><span class="dot"></span>記録の一覧</h2>
+        <div class="month-bar">
+          <label for="monthSelect">表示する月</label>
+          <div class="month-nav">
+            <button type="button" class="nav-btn" id="prevMonth" aria-label="前の月へ">‹</button>
+            <input type="month" id="monthSelect" />
+            <button type="button" class="nav-btn" id="nextMonth" aria-label="次の月へ">›</button>
+          </div>
+          <button type="button" class="btn-all" id="showAll">全期間を表示</button>
+          <span class="month-meta" id="monthMeta"></span>
+        </div>
+
+        <ul class="record-list" id="recordList"></ul>
+        <div class="empty" id="emptyState" hidden>
+          <strong id="emptyTitle">この月の記録はまだありません</strong>
+          <span id="emptyText">上のフォームから収入を登録すると、ここに表示されます。</span>
+        </div>
+
+        <div class="breakdown" id="breakdown" hidden>
+          <h3 id="breakdownTitle">勤務先別の内訳</h3>
+          <div id="breakdownRows"></div>
+        </div>
+      </section>
+
+      <p class="foot-note">金額は受け取った収入（手取り）で登録するのがおすすめです。記録はこの端末のブラウザ内にのみ保存されます。</p>
+    </div>
+
+    <div class="toast" id="toast" role="status">
+      <span id="toastText"></span>
+      <button type="button" id="toastUndo" hidden>元に戻す</button>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var STORAGE_KEY = "shift-income-records-v1";
+
+        // 初期データ（保存済みデータがない初回のみ投入）
+        var SEED = [
+          { date: "2026-11-28", place: "タイミー", amount: 8330 },
+          { date: "2026-11-29", place: "タイミー", amount: 5620 },
+          { date: "2026-11-29", place: "シェアフル", amount: 9220 }
+        ];
+
+        var records = load();
+        var showAll = false;
+        var selectedMonth = "2026-11"; // "YYYY-MM" 文字列
+        var lastDeleted = null;
+        var toastTimer = null;
+
+        var els = {
+          form: document.getElementById("addForm"),
+          fDate: document.getElementById("fDate"),
+          fPlace: document.getElementById("fPlace"),
+          fAmount: document.getElementById("fAmount"),
+          formError: document.getElementById("formError"),
+          monthSelect: document.getElementById("monthSelect"),
+          showAll: document.getElementById("showAll"),
+          list: document.getElementById("recordList"),
+          empty: document.getElementById("emptyState"),
+          emptyTitle: document.getElementById("emptyTitle"),
+          emptyText: document.getElementById("emptyText"),
+          monthMeta: document.getElementById("monthMeta"),
+          sumMonthLabel: document.getElementById("sumMonthLabel"),
+          sumMonthTotal: document.getElementById("sumMonthTotal"),
+          sumMonthCount: document.getElementById("sumMonthCount"),
+          sumAllTotal: document.getElementById("sumAllTotal"),
+          sumAllCount: document.getElementById("sumAllCount"),
+          breakdown: document.getElementById("breakdown"),
+          breakdownTitle: document.getElementById("breakdownTitle"),
+          breakdownRows: document.getElementById("breakdownRows"),
+          toast: document.getElementById("toast"),
+          toastText: document.getElementById("toastText"),
+          toastUndo: document.getElementById("toastUndo")
+        };
+
+        function makeId() {
+          return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        }
+
+        function load() {
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              var parsed = JSON.parse(raw);
+              if (Array.isArray(parsed)) {
+                return parsed.filter(function (r) {
+                  return r && typeof r.date === "string" && typeof r.place === "string" && isFinite(Number(r.amount));
+                }).map(function (r) {
+                  return { id: r.id || makeId(), date: r.date, place: r.place, amount: Number(r.amount) };
+                });
+              }
+            }
+          } catch (e) { /* 保存データが読めない場合は初期データを使う */ }
+          return SEED.map(function (s) {
+            return { id: makeId(), date: s.date, place: s.place, amount: s.amount };
+          });
+        }
+
+        function save() {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (e) { /* 保存できない環境では画面上のみ保持 */ }
+        }
+
+        // 月の絞り込み：日付は文字列のまま扱い、先頭7文字（YYYY-MM）で照合する
+        function inSelectedMonth(record) {
+          return record.date.slice(0, 7) === selectedMonth;
+        }
+
+        function visibleRecords() {
+          var base = showAll ? records : records.filter(inSelectedMonth);
+          // 新しい日付が上に来る並び順（文字列比較で降順、同日は登録が新しい順）
+          return base
+            .map(function (r, i) { return { r: r, i: i }; })
+            .sort(function (a, b) {
+              if (a.r.date !== b.r.date) return a.r.date < b.r.date ? 1 : -1;
+              return b.i - a.i;
+            })
+            .map(function (x) { return x.r; });
+        }
+
+        function fmt(n) { return Number(n).toLocaleString("ja-JP"); }
+
+        function monthLabel(ym) {
+          var parts = ym.split("-");
+          return parts[0] + "年" + Number(parts[1]) + "月";
+        }
+
+        function dateParts(dateStr) {
+          var p = dateStr.split("-");
+          var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+          var w = ["日", "月", "火", "水", "木", "金", "土"][d.getDay()];
+          return {
+            main: Number(p[1]) + "/" + Number(p[2]),
+            sub: p[0] + "年（" + w + "）"
+          };
+        }
+
+        function render() {
+          var visible = visibleRecords();
+          var monthRecords = records.filter(inSelectedMonth);
+          var monthTotal = monthRecords.reduce(function (s, r) { return s + r.amount; }, 0);
+          var allTotal = records.reduce(function (s, r) { return s + r.amount; }, 0);
+
+          // サマリー
+          if (showAll) {
+            els.sumMonthLabel.textContent = "全期間の合計（表示中）";
+            els.sumMonthTotal.textContent = fmt(allTotal);
+            els.sumMonthCount.textContent = records.length + "件の勤務";
+          } else {
+            els.sumMonthLabel.textContent = monthLabel(selectedMonth) + "の合計";
+            els.sumMonthTotal.textContent = fmt(monthTotal);
+            els.sumMonthCount.textContent = monthRecords.length + "件の勤務";
+          }
+          els.sumAllTotal.textContent = fmt(allTotal);
+          els.sumAllCount.textContent = "全" + records.length + "件";
+
+          els.monthSelect.value = selectedMonth;
+          els.showAll.classList.toggle("active", showAll);
+          els.monthMeta.innerHTML = showAll
+            ? "全期間：<strong>" + fmt(allTotal) + "円</strong>（" + records.length + "件）"
+            : "<strong>" + fmt(monthTotal) + "円</strong>（" + monthRecords.length + "件）";
+
+          // 一覧
+          els.list.innerHTML = "";
+          visible.forEach(function (r) {
+            var dp = dateParts(r.date);
+            var li = document.createElement("li");
+            li.className = "record";
+
+            var dateDiv = document.createElement("div");
+            dateDiv.className = "record-date";
+            var dMain = document.createElement("div");
+            dMain.className = "d-main";
+            dMain.textContent = dp.main;
+            var dSub = document.createElement("div");
+            dSub.className = "d-sub";
+            dSub.textContent = dp.sub;
+            dateDiv.appendChild(dMain);
+            dateDiv.appendChild(dSub);
+
+            var mainDiv = document.createElement("div");
+            mainDiv.className = "record-main";
+            var placeDiv = document.createElement("div");
+            placeDiv.className = "record-place";
+            placeDiv.textContent = r.place;
+            mainDiv.appendChild(placeDiv);
+
+            var amountDiv = document.createElement("div");
+            amountDiv.className = "record-amount";
+            amountDiv.textContent = fmt(r.amount);
+            var yen = document.createElement("span");
+            yen.className = "yen";
+            yen.textContent = "円";
+            amountDiv.appendChild(yen);
+
+            var del = document.createElement("button");
+            del.type = "button";
+            del.className = "btn-del";
+            del.textContent = "削除";
+            del.setAttribute("aria-label", r.date + " " + r.place + " " + fmt(r.amount) + "円 の記録を削除");
+            del.addEventListener("click", function () { removeRecord(r.id); });
+
+            li.appendChild(dateDiv);
+            li.appendChild(mainDiv);
+            li.appendChild(amountDiv);
+            li.appendChild(del);
+            els.list.appendChild(li);
+          });
+
+          var isEmpty = visible.length === 0;
+          els.empty.hidden = !isEmpty;
+          if (isEmpty) {
+            if (records.length === 0) {
+              els.emptyTitle.textContent = "記録がまだありません";
+              els.emptyText.textContent = "上のフォームから最初の収入を登録してみてください。";
+            } else if (showAll) {
+              els.emptyTitle.textContent = "記録がありません";
+              els.emptyText.textContent = "";
+            } else {
+              els.emptyTitle.textContent = monthLabel(selectedMonth) + "の記録はまだありません";
+              els.emptyText.textContent = "別の月を選ぶか、この月の収入を登録してください。「全期間を表示」でも確認できます。";
+            }
+          }
+
+          // 勤務先別の内訳（表示中の範囲）
+          var byPlace = {};
+          visible.forEach(function (r) {
+            if (!byPlace[r.place]) byPlace[r.place] = { total: 0, count: 0 };
+            byPlace[r.place].total += r.amount;
+            byPlace[r.place].count += 1;
+          });
+          var places = Object.keys(byPlace).sort(function (a, b) { return byPlace[b].total - byPlace[a].total; });
+          els.breakdown.hidden = places.length === 0;
+          if (places.length) {
+            els.breakdownTitle.textContent = showAll ? "勤務先別の内訳（全期間）" : "勤務先別の内訳（" + monthLabel(selectedMonth) + "）";
+            els.breakdownRows.innerHTML = "";
+            places.forEach(function (p) {
+              var row = document.createElement("div");
+              row.className = "bd-row";
+              var left = document.createElement("span");
+              left.textContent = p;
+              var cnt = document.createElement("span");
+              cnt.className = "bd-count";
+              cnt.textContent = byPlace[p].count + "件";
+              left.appendChild(cnt);
+              var right = document.createElement("span");
+              right.textContent = fmt(byPlace[p].total) + "円";
+              row.appendChild(left);
+              row.appendChild(right);
+              els.breakdownRows.appendChild(row);
+            });
+          }
+        }
+
+        function showToast(message, withUndo) {
+          els.toastText.textContent = message;
+          els.toastUndo.hidden = !withUndo;
+          els.toast.classList.add("show");
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            els.toast.classList.remove("show");
+            lastDeleted = null;
+          }, 5000);
+        }
+
+        function removeRecord(id) {
+          var idx = records.findIndex(function (r) { return r.id === id; });
+          if (idx === -1) return;
+          lastDeleted = { record: records[idx], index: idx };
+          records.splice(idx, 1);
+          save();
+          render();
+          showToast("記録を削除しました", true);
+        }
+
+        els.toastUndo.addEventListener("click", function () {
+          if (!lastDeleted) return;
+          records.splice(Math.min(lastDeleted.index, records.length), 0, lastDeleted.record);
+          lastDeleted = null;
+          save();
+          render();
+          els.toast.classList.remove("show");
+          showToast("元に戻しました", false);
+        });
+
+        function showError(msg) {
+          els.formError.textContent = msg;
+          els.formError.classList.add("show");
+        }
+        function clearError() {
+          els.formError.textContent = "";
+          els.formError.classList.remove("show");
+        }
+
+        els.form.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          clearError();
+          var date = els.fDate.value; // "YYYY-MM-DD" 文字列のまま扱う
+          var place = els.fPlace.value.trim();
+          var amount = Number(els.fAmount.value);
+
+          if (!date) { showError("日付を選んでください。"); els.fDate.focus(); return; }
+          if (!place) { showError("勤務先を入力してください。"); els.fPlace.focus(); return; }
+          if (!els.fAmount.value || !isFinite(amount) || amount <= 0) { showError("金額は1円以上で入力してください。"); els.fAmount.focus(); return; }
+          amount = Math.floor(amount);
+
+          records.push({ id: makeId(), date: date, place: place, amount: amount });
+          save();
+
+          // 登録した月へ表示を合わせる（先頭の年月で照合）
+          selectedMonth = date.slice(0, 7);
+          showAll = false;
+
+          els.fPlace.value = "";
+          els.fAmount.value = "";
+          render();
+          showToast(monthLabel(selectedMonth) + "に " + fmt(amount) + "円 を登録しました", false);
+          els.fAmount.focus();
+        });
+
+        document.querySelectorAll(".chip").forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            els.fPlace.value = chip.getAttribute("data-place");
+            els.fAmount.focus();
+          });
+        });
+
+        els.monthSelect.addEventListener("change", function () {
+          if (els.monthSelect.value) {
+            selectedMonth = els.monthSelect.value;
+            showAll = false;
+            render();
+          }
+        });
+
+        function shiftMonth(delta) {
+          var parts = selectedMonth.split("-");
+          var d = new Date(Number(parts[0]), Number(parts[1]) - 1 + delta, 1);
+          var m = String(d.getMonth() + 1);
+          if (m.length === 1) m = "0" + m;
+          selectedMonth = d.getFullYear() + "-" + m;
+          showAll = false;
+          render();
+        }
+        document.getElementById("prevMonth").addEventListener("click", function () { shiftMonth(-1); });
+        document.getElementById("nextMonth").addEventListener("click", function () { shiftMonth(1); });
+        els.showAll.addEventListener("click", function () {
+          showAll = !showAll;
+          render();
+        });
+
+        // 初期表示：フォームの日付は今日（2026-11-30）を初期値にする
+        els.fDate.value = "2026-11-30";
+        els.monthSelect.value = selectedMonth;
+        save(); // 初回は初期データを保存して、閉じても残るようにする
+        render();
+      })();
+    </script>
+  </body>
+</html>
