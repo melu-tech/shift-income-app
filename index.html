@@ -923,6 +923,15 @@
 
         function fmt(n) { return Number(n).toLocaleString("ja-JP"); }
 
+        function todayStr() {
+          var now = new Date();
+          var m = String(now.getMonth() + 1);
+          if (m.length === 1) m = "0" + m;
+          var d = String(now.getDate());
+          if (d.length === 1) d = "0" + d;
+          return now.getFullYear() + "-" + m + "-" + d;
+        }
+
         function monthLabel(ym) {
           var parts = ym.split("-");
           return parts[0] + "年" + Number(parts[1]) + "月";
@@ -1527,6 +1536,7 @@
 
           els.fName.value = "";
           els.fAmount.value = "";
+          els.fDate.value = todayStr();
           render();
           setFormType(formType); // 候補リストを更新
 
@@ -1715,8 +1725,8 @@
           applyVisualSettings();
         });
 
-        // 初期表示：フォームには何も入力されていない状態にする
-        els.fDate.value = "";
+        // 初期表示：日付には今日が自動で入る（それ以外は未入力）
+        els.fDate.value = todayStr();
         els.fName.value = "";
         els.fAmount.value = "";
         els.monthSelect.value = selectedMonth;
