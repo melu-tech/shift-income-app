@@ -550,6 +550,96 @@
       .font-opt[data-font-value="maru"] { font-family: var(--font-maru); }
       .font-opt[data-font-value="mincho"] { font-family: var(--font-mincho); }
       .font-opt[data-font-value="mono"] { font-family: var(--font-mono); }
+
+      /* ===== 全部入りアップデート：モダン統一・継続・絞り込み ===== */
+      :root { --radius-lg: 24px; }
+      .card, .chart-card, .sum-card { border-radius: var(--radius-lg); }
+      .sum-card .sum-value { font-size: clamp(1.6rem, 4.2vw, 2.1rem); }
+      .sum-card.balance .sum-value { font-size: clamp(1.8rem, 5vw, 2.4rem); }
+      .streak-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: -6px 0 14px; }
+      .streak-chip {
+        display: inline-flex; align-items: center; gap: 6px; background: var(--surface); box-shadow: var(--shadow);
+        border-radius: 980px; padding: 7px 16px; font-size: .88rem; font-weight: 600; color: var(--ink-2);
+      }
+      .streak-chip strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+      .prev-summary {
+        background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow);
+        padding: 18px 20px; margin-bottom: 14px;
+      }
+      .prev-summary h2 { font-size: 1.02rem; margin: 0 0 6px; font-weight: 700; }
+      .prev-summary p { margin: 0; color: var(--ink-2); font-size: .93rem; }
+      .prev-summary .ps-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+      .prev-summary .ps-close {
+        border: none; background: var(--surface-3); color: var(--ink-2); border-radius: 980px;
+        padding: 5px 14px; font-size: .82rem; font-weight: 600; cursor: pointer; min-height: 2.25rem; flex: none;
+      }
+      .amount-quick { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+      .amount-quick span { font-size: .82rem; color: var(--ink-3); }
+      .aq-btn {
+        border: none; background: var(--surface-3); color: var(--accent); border-radius: 980px;
+        padding: 6px 14px; font-size: .88rem; font-weight: 600; cursor: pointer; min-height: 2.4rem;
+      }
+      .aq-btn:hover { background: var(--accent-soft); }
+      .edit-banner {
+        display: none; align-items: center; gap: 10px; flex-wrap: wrap;
+        background: var(--accent-soft); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; font-size: .9rem; font-weight: 600;
+      }
+      .edit-banner.show { display: flex; }
+      .edit-banner button {
+        border: none; background: var(--surface); color: var(--accent); border-radius: 980px;
+        padding: 5px 14px; font-size: .85rem; font-weight: 600; cursor: pointer; min-height: 2.25rem;
+      }
+      .legend li.legend-btn { cursor: pointer; border-radius: 10px; }
+      .legend li.legend-btn:hover { background: var(--surface-3); }
+      .legend li.legend-active { background: var(--accent-soft); }
+      .cat-filter-note { font-size: .88rem; color: var(--ink-2); margin: 0 0 8px; display: none; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .cat-filter-note.show { display: flex; }
+      .cat-filter-note button {
+        border: none; background: var(--surface-3); color: var(--accent); border-radius: 980px;
+        padding: 4px 12px; font-size: .82rem; font-weight: 600; cursor: pointer; min-height: 2.1rem;
+      }
+      .record-actions { display: flex; gap: 2px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+      .btn-act {
+        border: none; background: transparent; color: var(--accent); border-radius: 980px;
+        padding: 6px 10px; font-size: .83rem; font-weight: 600; cursor: pointer; min-height: 2.4rem;
+      }
+      .btn-act:hover { background: var(--accent-soft); }
+      .btn-act.del { color: var(--ink-3); }
+      .btn-act.del:hover { background: var(--danger-soft); color: var(--danger); }
+      @media (max-width: 620px) {
+        .record-actions { grid-column: 2 / 4; grid-row: 3; justify-content: flex-start; margin-left: -10px; }
+        .record { grid-template-rows: auto auto auto; }
+      }
+      .donut-wrap svg { animation: donutIn .55s cubic-bezier(.2,.8,.3,1); transform-origin: center; }
+      @keyframes donutIn { from { opacity: 0; transform: scale(.92) rotate(-6deg); } to { opacity: 1; transform: scale(1) rotate(0deg); } }
+      @media (prefers-reduced-motion: reduce) { .donut-wrap svg { animation: none; } }
+      .backup-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+      .btn-backup {
+        border: none; background: var(--surface-3); color: var(--accent); border-radius: 980px;
+        padding: 9px 18px; font-size: .9rem; font-weight: 600; cursor: pointer; min-height: 2.75rem;
+      }
+      .btn-backup:hover { background: var(--accent-soft); }
+      /* スマホ用ボトムナビ（PCでは非表示） */
+      .bottom-nav { display: none; }
+      @media (max-width: 860px) {
+        body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+        .bottom-nav {
+          display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+          background: color-mix(in srgb, var(--surface) 88%, transparent);
+          -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+          border-top: 1px solid var(--line);
+          padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        }
+        .bottom-nav button {
+          flex: 1; border: none; background: transparent; color: var(--ink-2); cursor: pointer;
+          min-height: 3.2rem; border-radius: 14px; font-size: .78rem; font-weight: 600;
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+        }
+        .bottom-nav button .bn-icon { font-size: 1.25rem; line-height: 1; font-weight: 700; }
+        .bottom-nav button.bn-add { color: var(--accent-btn); }
+        .bottom-nav button:active { background: var(--accent-soft); }
+        .toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
+      }
     </style>
   </head>
   <body>
@@ -584,6 +674,18 @@
         </div>
       </div>
       <p class="all-line" id="allLine"></p>
+      <div class="streak-row" id="streakRow" hidden>
+        <span class="streak-chip" id="streakChip"></span>
+      </div>
+      <section class="prev-summary" id="prevSummary" hidden aria-labelledby="prevSummaryTitle">
+        <div class="ps-head">
+          <div>
+            <h2 id="prevSummaryTitle">先月のまとめ</h2>
+            <p id="prevSummaryText"></p>
+          </div>
+          <button type="button" class="ps-close" id="prevSummaryClose">閉じる</button>
+        </div>
+      </section>
 
       <!-- Add form -->
       <section class="card" id="formCard" aria-labelledby="formTitle">
@@ -596,6 +698,10 @@
           <button type="button" class="type-btn" id="typeExpense">支出</button>
         </div>
         <form id="addForm" novalidate>
+          <div class="edit-banner" id="editBanner">
+            <span>記録を編集中です。内容を直して「変更を保存する」を押してください。</span>
+            <button type="button" id="editCancel">編集をやめる</button>
+          </div>
           <div class="form-grid">
             <div class="field">
               <label for="fDate">日付</label>
@@ -617,6 +723,13 @@
                 <span class="unit">円</span>
               </div>
             </div>
+          </div>
+          <div class="amount-quick" aria-label="金額のクイック入力">
+            <span>金額を足す：</span>
+            <button type="button" class="aq-btn" data-add="100">＋100</button>
+            <button type="button" class="aq-btn" data-add="500">＋500</button>
+            <button type="button" class="aq-btn" data-add="1000">＋1,000</button>
+            <button type="button" class="aq-btn" id="amountClear">クリア</button>
           </div>
           <div class="quick-chips" id="quickChips" aria-label="よく使う収入元" style="display:none">
             <span>よく使う収入元：</span>
@@ -644,7 +757,7 @@
       </section>
 
       <!-- Charts -->
-      <div class="charts">
+      <div class="charts" id="chartsSection">
         <section class="chart-card" aria-labelledby="chartExpenseTitle">
           <h2 id="chartExpenseTitle"><span class="dot exp"></span>支出の内訳</h2>
           <p class="chart-range" id="chartExpenseRange"></p>
@@ -662,8 +775,9 @@
       </div>
 
       <!-- Records -->
-      <section class="card" aria-labelledby="listTitle">
+      <section class="card" id="listSection" aria-labelledby="listTitle">
         <h2 id="listTitle"><span class="dot"></span>記録の一覧</h2>
+        <p class="cat-filter-note" id="catFilterNote"><span id="catFilterText"></span><button type="button" id="catFilterClear">絞り込みを解除</button></p>
         <div class="type-filter" role="group" aria-label="表示する種類">
           <button type="button" class="f-chip active" data-filter="all">すべて</button>
           <button type="button" class="f-chip" data-filter="income">収入のみ</button>
@@ -723,6 +837,7 @@
         <div class="set-group">
           <h3>背景デザイン</h3>
           <div class="theme-grid" id="themeGrid" role="radiogroup" aria-label="背景デザイン">
+            <button type="button" class="theme-opt" data-theme-value="auto" role="radio" aria-checked="false"><span class="theme-swatch" style="background:linear-gradient(135deg,#ffffff 50%,#1c1c1e 50%)"></span>自動（端末に合わせる）</button>
             <button type="button" class="theme-opt active" data-theme-value="standard" role="radio" aria-checked="true"><span class="theme-swatch" style="background:linear-gradient(135deg,#f5f5f7,#dcdce1)"></span>スタンダード</button>
             <button type="button" class="theme-opt" data-theme-value="sakura" role="radio" aria-checked="false"><span class="theme-swatch" style="background:linear-gradient(135deg,#fde4ee,#f9c6d8)"></span>さくら</button>
             <button type="button" class="theme-opt" data-theme-value="sora" role="radio" aria-checked="false"><span class="theme-swatch" style="background:linear-gradient(135deg,#e0eefb,#bcd9f5)"></span>そら</button>
@@ -732,12 +847,30 @@
         </div>
 
         <div class="set-group">
+          <h3>データのバックアップ</h3>
+          <p class="set-note">記録はこの端末のブラウザの中だけに保存されます。ときどき書き出しておくと、ブラウザのデータを消してしまったときも読み込んで元に戻せます。</p>
+          <div class="backup-row">
+            <button type="button" class="btn-backup" id="exportBtn">データを書き出す（JSON）</button>
+            <button type="button" class="btn-backup" id="importBtn">データを読み込む</button>
+            <input type="file" id="importFile" accept="application/json,.json" hidden />
+          </div>
+          <p class="set-note" id="backupMsg" role="status"></p>
+        </div>
+
+        <div class="set-group">
           <h3>収入元・支出先の管理</h3>
           <p class="set-note">間違えて登録した名前は、ここから候補（よく使う名前と入力候補）から削除できます。お金の記録そのものは消えません。記録を消したいときは「記録の一覧」の削除ボタンからどうぞ。</p>
           <div id="nameManage"></div>
         </div>
       </div>
     </div>
+
+    <nav class="bottom-nav" aria-label="メインメニュー">
+      <button type="button" data-nav="form"><span class="bn-icon" aria-hidden="true">＋</span>登録</button>
+      <button type="button" data-nav="charts"><span class="bn-icon" aria-hidden="true">◐</span>グラフ</button>
+      <button type="button" data-nav="list"><span class="bn-icon" aria-hidden="true">☰</span>一覧</button>
+      <button type="button" data-nav="settings"><span class="bn-icon" aria-hidden="true">⚙</span>設定</button>
+    </nav>
 
     <div class="toast" id="toast" role="status">
       <span id="toastText"></span>
@@ -832,6 +965,11 @@
         var formType = "income";
         var lastDeleted = null;
         var lastHidden = null;
+        var lastAddedId = null;
+        var lastEditBackup = null;
+        var lastImportBackup = null;
+        var editingId = null;
+        var catFilter = null; // { type, category } 凡例タップによる絞り込み
         var toastTimer = null;
 
         // 設定（効果音・音量・文字サイズ・背景テーマ）と、候補から削除した名前を保存する
@@ -889,7 +1027,12 @@
           ["settingsOverlay", "settingsOverlay"], ["settingsClose", "settingsClose"],
           ["setSoundToggle", "setSoundToggle"], ["setSoundToggleText", "setSoundToggleText"],
           ["volumeRange", "volumeRange"], ["volumeValue", "volumeValue"], ["fontRange", "fontRange"],
-          ["fontValue", "fontValue"], ["fontGrid", "fontGrid"], ["themeGrid", "themeGrid"], ["nameManage", "nameManage"]
+          ["fontValue", "fontValue"], ["fontGrid", "fontGrid"], ["themeGrid", "themeGrid"], ["nameManage", "nameManage"],
+          ["editBanner", "editBanner"], ["editCancel", "editCancel"], ["streakRow", "streakRow"], ["streakChip", "streakChip"],
+          ["prevSummary", "prevSummary"], ["prevSummaryText", "prevSummaryText"], ["prevSummaryClose", "prevSummaryClose"],
+          ["catFilterNote", "catFilterNote"], ["catFilterText", "catFilterText"], ["catFilterClear", "catFilterClear"],
+          ["exportBtn", "exportBtn"], ["importBtn", "importBtn"], ["importFile", "importFile"], ["backupMsg", "backupMsg"],
+          ["amountClear", "amountClear"], ["chartsSection", "chartsSection"], ["listSection", "listSection"], ["formTitle", "formTitle"]
         ].forEach(function (pair) { els[pair[0]] = document.getElementById(pair[1]); });
 
         function makeId() {
@@ -941,6 +1084,7 @@
 
         function visibleRecords() {
           var base = rangeRecords().filter(function (r) {
+            if (catFilter && !(r.type === catFilter.type && r.category === catFilter.category)) return false;
             return typeFilter === "all" || r.type === typeFilter;
           });
           // 新しい日付が上に来る並び順（文字列比較で降順、同日は登録が新しい順）
@@ -1033,10 +1177,14 @@
           container.appendChild(svg);
         }
 
-        function renderLegend(ul, data, total) {
+        function renderLegend(ul, data, total, type) {
           ul.innerHTML = "";
           data.forEach(function (d) {
-            var li = el("li");
+            var active = !!(catFilter && catFilter.type === type && catFilter.category === d.name);
+            var li = el("li", "legend-btn" + (active ? " legend-active" : ""));
+            li.setAttribute("role", "button");
+            li.setAttribute("tabindex", "0");
+            li.title = "タップで「" + d.name + "」だけ表示";
             var sw = el("span", "swatch");
             sw.style.background = d.color;
             var name = el("span", "l-name", d.name);
@@ -1045,14 +1193,21 @@
             li.appendChild(name);
             li.appendChild(el("span", "l-pct", total > 0 ? Math.round(d.total / total * 100) + "%" : "0%"));
             li.appendChild(el("span", "l-amt", fmt(d.total) + "円"));
+            var toggle = function () {
+              catFilter = active ? null : { type: type, category: d.name };
+              render();
+              if (catFilter && els.listSection) els.listSection.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+            };
+            li.addEventListener("click", toggle);
+            li.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle(); } });
             ul.appendChild(li);
           });
         }
 
-        function renderChart(data, total, donutEl, legendEl, emptyEl, rangeEl) {
-          rangeEl.textContent = rangeLabel() + "の分類別";
+        function renderChart(data, total, donutEl, legendEl, emptyEl, rangeEl, type) {
+          rangeEl.textContent = rangeLabel() + "の分類別（凡例をタップすると明細を絞り込めます）";
           drawDonut(donutEl, data, total);
-          renderLegend(legendEl, data, total);
+          renderLegend(legendEl, data, total, type);
           emptyEl.hidden = data.length !== 0;
           donutEl.style.display = data.length === 0 ? "none" : "";
         }
@@ -1089,9 +1244,17 @@
 
           // 円グラフ
           renderChart(aggregate(inRange, "expense"), expenseTotal,
-            els.donutExpense, els.legendExpense, els.chartExpenseEmpty, els.chartExpenseRange);
+            els.donutExpense, els.legendExpense, els.chartExpenseEmpty, els.chartExpenseRange, "expense");
           renderChart(aggregate(inRange, "income"), incomeTotal,
-            els.donutIncome, els.legendIncome, els.chartIncomeEmpty, els.chartIncomeRange);
+            els.donutIncome, els.legendIncome, els.chartIncomeEmpty, els.chartIncomeRange, "income");
+
+          // 分類の絞り込み表示
+          if (els.catFilterNote) {
+            var hasCat = !!catFilter;
+            els.catFilterNote.classList.toggle("show", hasCat);
+            if (hasCat) els.catFilterText.textContent = "「" + catFilter.category + "」（" + (catFilter.type === "income" ? "収入" : "支出") + "）だけを表示中です";
+          }
+          renderStreak();
 
           // 一覧
           var visible = visibleRecords();
@@ -1119,15 +1282,27 @@
             var amountDiv = el("div", "record-amount " + r.type, (r.type === "income" ? "+" : "−") + fmt(r.amount));
             amountDiv.appendChild(el("span", "yen", "円"));
 
-            var del = el("button", "btn-del", "削除");
+            var actions = el("div", "record-actions");
+            var dup = el("button", "btn-act", "複製");
+            dup.type = "button";
+            dup.setAttribute("aria-label", (r.name || r.category) + " を今日の日付で複製");
+            dup.addEventListener("click", function () { duplicateRecord(r.id); });
+            var edit = el("button", "btn-act", "編集");
+            edit.type = "button";
+            edit.setAttribute("aria-label", (r.name || r.category) + " を編集");
+            edit.addEventListener("click", function () { startEdit(r.id); });
+            var del = el("button", "btn-act del", "削除");
             del.type = "button";
             del.setAttribute("aria-label", r.date + " " + (r.name || r.category) + " " + fmt(r.amount) + "円 の記録を削除");
             del.addEventListener("click", function () { removeRecord(r.id); });
+            actions.appendChild(dup);
+            actions.appendChild(edit);
+            actions.appendChild(del);
 
             li.appendChild(dateDiv);
             li.appendChild(mainDiv);
             li.appendChild(amountDiv);
-            li.appendChild(del);
+            li.appendChild(actions);
             els.list.appendChild(li);
           });
 
@@ -1159,18 +1334,121 @@
             els.toast.classList.remove("show");
             lastDeleted = null;
             lastHidden = null;
-          }, 5000);
+            lastAddedId = null;
+            lastEditBackup = null;
+            lastImportBackup = null;
+          }, 6000);
         }
 
         function removeRecord(id) {
           var idx = records.findIndex(function (r) { return r.id === id; });
           if (idx === -1) return;
+          if (editingId === id) cancelEdit();
           lastDeleted = { record: records[idx], index: idx };
-          lastHidden = null;
+          lastHidden = null; lastAddedId = null; lastEditBackup = null; lastImportBackup = null;
           records.splice(idx, 1);
           save();
           render();
           showToast("記録を削除しました", true);
+        }
+
+        // 同じ内容で追加（ワンタップ複製）：日付は今日にして複製する
+        function duplicateRecord(id) {
+          var src = null;
+          for (var i = 0; i < records.length; i++) if (records[i].id === id) src = records[i];
+          if (!src) return;
+          var copy = { id: makeId(), date: todayStr(), type: src.type, category: src.category, name: src.name, amount: src.amount };
+          records.push(copy);
+          lastAddedId = copy.id;
+          lastDeleted = null; lastHidden = null; lastEditBackup = null; lastImportBackup = null;
+          save();
+          selectedMonth = copy.date.slice(0, 7);
+          showAll = false;
+          render();
+          showToast("同じ内容で " + fmt(copy.amount) + "円 を今日の日付で追加しました", true);
+        }
+
+        // 記録の編集：フォームに読み込んで上書き保存する
+        function startEdit(id) {
+          var rec = null;
+          for (var i = 0; i < records.length; i++) if (records[i].id === id) rec = records[i];
+          if (!rec) return;
+          editingId = id;
+          setFormType(rec.type);
+          els.fDate.value = rec.date;
+          els.fCategory.value = rec.category;
+          els.fName.value = rec.name || "";
+          els.fAmount.value = rec.amount;
+          els.btnAdd.textContent = "変更を保存する";
+          els.formTitle.innerHTML = "";
+          els.formTitle.appendChild(el("span", "dot"));
+          els.formTitle.appendChild(document.createTextNode("記録を編集する"));
+          els.editBanner.classList.add("show");
+          clearError();
+          document.getElementById("formCard").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+          els.fAmount.focus();
+          els.fAmount.select();
+        }
+        function cancelEdit() {
+          editingId = null;
+          els.editBanner.classList.remove("show");
+          els.formTitle.innerHTML = "";
+          els.formTitle.appendChild(el("span", "dot"));
+          els.formTitle.appendChild(document.createTextNode("収支を登録する"));
+          els.btnAdd.textContent = formType === "income" ? "＋ 収入を登録する" : "＋ 支出を登録する";
+          els.fName.value = "";
+          els.fAmount.value = "";
+          els.fDate.value = todayStr();
+        }
+
+        // 連続記録日数：今日（まだ無ければ昨日）からさかのぼって、記録がある日が何日続いているか
+        function calcStreak() {
+          if (!records.length) return 0;
+          var days = {};
+          records.forEach(function (r) { days[r.date] = true; });
+          function key(d) {
+            var m = String(d.getMonth() + 1); if (m.length === 1) m = "0" + m;
+            var dd = String(d.getDate()); if (dd.length === 1) dd = "0" + dd;
+            return d.getFullYear() + "-" + m + "-" + dd;
+          }
+          var cur = new Date();
+          if (!days[key(cur)]) { cur.setDate(cur.getDate() - 1); if (!days[key(cur)]) return 0; }
+          var n = 0;
+          while (days[key(cur)]) { n++; cur.setDate(cur.getDate() - 1); }
+          return n;
+        }
+        function renderStreak() {
+          if (!els.streakRow) return;
+          var n = calcStreak();
+          if (n <= 0 || !records.length) { els.streakRow.hidden = true; return; }
+          els.streakRow.hidden = false;
+          els.streakChip.innerHTML = "";
+          els.streakChip.appendChild(document.createTextNode("記録 "));
+          var st = el("strong", "", n + "日");
+          els.streakChip.appendChild(st);
+          els.streakChip.appendChild(document.createTextNode(n >= 2 ? " 連続で続いています" : " 記録中です。今日の分も入れてみてください"));
+        }
+
+        // 月替わり初回だけ、先月のまとめをさりげなく出す（事実だけ・説教しない文言）
+        var SEEN_MONTH_KEY = "seikatsu-shushi-seen-month-v1";
+        function maybeShowPrevSummary() {
+          if (!els.prevSummary) return;
+          var now = new Date();
+          var curYM = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+          var seen = null;
+          try { seen = localStorage.getItem(SEEN_MONTH_KEY); } catch (e) {}
+          if (seen === curYM) return;
+          var prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+          var prevYM = prev.getFullYear() + "-" + String(prev.getMonth() + 1).padStart(2, "0");
+          var list = records.filter(function (r) { return r.date.slice(0, 7) === prevYM; });
+          try { localStorage.setItem(SEEN_MONTH_KEY, curYM); } catch (e) {}
+          if (!list.length) return;
+          var inc = sumType(list, "income"), exp = sumType(list, "expense");
+          var top = aggregate(list, "expense")[0];
+          var text = monthLabel(prevYM) + "は、収入 " + fmt(inc) + "円・支出 " + fmt(exp) + "円・収支 " + signedText(inc - exp) + "円でした（" + list.length + "件）。";
+          if (top) text += " いちばん大きかった支出の分類は「" + top.name + "」で " + fmt(top.total) + "円でした。";
+          els.prevSummaryText.textContent = text;
+          els.prevSummary.hidden = false;
         }
 
         // 間違えて登録した名前などを、候補（チップと入力候補）から削除する。お金の記録自体は消えない。
@@ -1201,6 +1479,33 @@
             lastHidden = null;
             els.toast.classList.remove("show");
             showToast("元に戻しました", false);
+            return;
+          }
+          if (lastImportBackup) {
+            records = lastImportBackup;
+            lastImportBackup = null;
+            save(); render();
+            els.toast.classList.remove("show");
+            showToast("読み込みを元に戻しました", false);
+            return;
+          }
+          if (lastEditBackup) {
+            var bk = lastEditBackup;
+            for (var i = 0; i < records.length; i++) {
+              if (records[i].id === bk.id) { records[i] = bk; break; }
+            }
+            lastEditBackup = null;
+            save(); render();
+            els.toast.classList.remove("show");
+            showToast("編集を元に戻しました", false);
+            return;
+          }
+          if (lastAddedId) {
+            records = records.filter(function (r) { return r.id !== lastAddedId; });
+            lastAddedId = null;
+            save(); render();
+            els.toast.classList.remove("show");
+            showToast("追加を元に戻しました", false);
             return;
           }
           if (!lastDeleted) return;
@@ -1466,7 +1771,7 @@
           formType = type;
           els.typeIncome.classList.toggle("active-income", type === "income");
           els.typeExpense.classList.toggle("active-expense", type === "expense");
-          els.btnAdd.textContent = type === "income" ? "＋ 収入を登録する" : "＋ 支出を登録する";
+          if (!editingId) els.btnAdd.textContent = type === "income" ? "＋ 収入を登録する" : "＋ 支出を登録する";
           els.nameLabel.textContent = type === "income" ? "収入元・内容" : "支出先・内容";
           els.fName.placeholder = type === "income" ? "例：アルバイト先" : "例：スーパー、家賃の引き落とし";
           updateQuickChips();
@@ -1548,6 +1853,27 @@
           if (!els.fAmount.value || !isFinite(amount) || amount <= 0) { showError("金額は1円以上で入力してください。"); rejectFX(); els.fAmount.focus(); return; }
           amount = Math.floor(amount);
 
+          // 編集中なら上書き保存して終わる（新規登録の演出はしない）
+          if (editingId) {
+            var target = null;
+            for (var ei = 0; ei < records.length; ei++) if (records[ei].id === editingId) target = records[ei];
+            if (target) {
+              lastEditBackup = { id: target.id, date: target.date, type: target.type, category: target.category, name: target.name, amount: target.amount };
+              lastDeleted = null; lastHidden = null; lastAddedId = null; lastImportBackup = null;
+              target.date = date; target.type = formType; target.category = category; target.name = name; target.amount = amount;
+              save();
+              selectedMonth = date.slice(0, 7);
+              showAll = false;
+              catFilter = null;
+              cancelEdit();
+              render();
+              showToast("変更を保存しました", true);
+              els.fAmount.focus();
+              return;
+            }
+            cancelEdit();
+          }
+
           // 演出用：登録直前の、その月の収支を覚えておく（数字のカウントアップに使う）
           var targetMonth = date.slice(0, 7);
           var prevBalance = signedTotal(records.filter(function (r) { return r.date.slice(0, 7) === targetMonth; }));
@@ -1561,6 +1887,7 @@
           // 登録した月へ表示を合わせる（先頭の年月で照合）
           selectedMonth = date.slice(0, 7);
           showAll = false;
+          catFilter = null;
           typeFilter = "all";
           document.querySelectorAll(".f-chip").forEach(function (c) {
             c.classList.toggle("active", c.getAttribute("data-filter") === "all");
@@ -1650,7 +1977,8 @@
         // ===== 設定画面（音量・文字サイズ・背景デザイン・名前の管理） =====
         function applyVisualSettings() {
           document.documentElement.style.fontSize = (16 * settings.fontScale / 100) + "px";
-          if (settings.theme && settings.theme !== "standard") {
+          // 「自動」と「スタンダード」は端末のライト／ダーク設定に連動（上書きテーマを付けない）
+          if (settings.theme && settings.theme !== "standard" && settings.theme !== "auto") {
             document.documentElement.setAttribute("data-theme", settings.theme);
           } else {
             document.documentElement.removeAttribute("data-theme");
@@ -1774,6 +2102,74 @@
           applyVisualSettings();
         });
 
+        // ===== 全部入りアップデートの操作 =====
+        if (els.editCancel) els.editCancel.addEventListener("click", function () { cancelEdit(); els.fAmount.focus(); });
+        if (els.catFilterClear) els.catFilterClear.addEventListener("click", function () { catFilter = null; render(); });
+        if (els.prevSummaryClose) els.prevSummaryClose.addEventListener("click", function () { els.prevSummary.hidden = true; });
+        // クイック金額ボタン：今の金額に足す
+        document.querySelectorAll(".aq-btn[data-add]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var cur = Number(els.fAmount.value);
+            if (!isFinite(cur) || cur < 0) cur = 0;
+            els.fAmount.value = Math.floor(cur) + Number(b.getAttribute("data-add"));
+            els.fAmount.focus();
+          });
+        });
+        if (els.amountClear) els.amountClear.addEventListener("click", function () { els.fAmount.value = ""; els.fAmount.focus(); });
+        // スマホ用ボトムナビ
+        document.querySelectorAll(".bottom-nav button").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var t = b.getAttribute("data-nav");
+            if (t === "settings") { openSettings(); return; }
+            var target = t === "form" ? document.getElementById("formCard") : (t === "charts" ? els.chartsSection : els.listSection);
+            if (target) target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+            if (t === "form") setTimeout(function () { els.fAmount.focus({ preventScroll: true }); }, reduceMotion ? 0 : 350);
+          });
+        });
+        // バックアップ：JSON書き出し／読み込み
+        if (els.exportBtn) els.exportBtn.addEventListener("click", function () {
+          var payload = { app: "seikatsu-shushi", version: 2, exportedAt: new Date().toISOString(), records: records };
+          var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "seikatsu-shushi-backup-" + todayStr() + ".json";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+          if (els.backupMsg) els.backupMsg.textContent = records.length + "件の記録を書き出しました。";
+        });
+        if (els.importBtn && els.importFile) {
+          els.importBtn.addEventListener("click", function () { els.importFile.click(); });
+          els.importFile.addEventListener("change", function () {
+            var file = els.importFile.files && els.importFile.files[0];
+            els.importFile.value = "";
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function () {
+              try {
+                var parsed = JSON.parse(String(reader.result || ""));
+                var arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.records) ? parsed.records : null);
+                if (!arr) throw new Error("bad format");
+                var cleaned = arr.map(normalize).filter(Boolean);
+                lastImportBackup = records.slice();
+                lastDeleted = null; lastHidden = null; lastAddedId = null; lastEditBackup = null;
+                records = cleaned;
+                cancelEdit();
+                catFilter = null;
+                save();
+                render();
+                if (els.backupMsg) els.backupMsg.textContent = cleaned.length + "件の記録を読み込みました。";
+                showToast(cleaned.length + "件の記録を読み込みました", true);
+              } catch (e) {
+                if (els.backupMsg) els.backupMsg.textContent = "読み込めませんでした。書き出したJSONファイルを選んでください。";
+              }
+            };
+            reader.readAsText(file);
+          });
+        }
+
         // 初期表示：日付には今日が自動で入る（それ以外は未入力）
         els.fDate.value = todayStr();
         els.fName.value = "";
@@ -1784,6 +2180,9 @@
         syncSoundToggles();
         save(); // 旧データから引き継いだ場合のみ、その内容を保存して閉じても残るようにする
         render();
+        maybeShowPrevSummary();
+        // 起動したら金額入力にフォーカスして、すぐ記録できるようにする
+        try { els.fAmount.focus({ preventScroll: true }); } catch (e) { els.fAmount.focus(); }
       })();
     </script>
       <script>
